@@ -5,7 +5,12 @@ from typing import Annotated
 from configuracion import templates
 from database import get_db
 
+import re
+
 from routers.google_calendar import crear_evento_google
+
+from datetime import date, datetime, time
+from zoneinfo import ZoneInfo
 
 router = APIRouter(
     tags=["Reservas"] #seccion=reservas
@@ -56,14 +61,35 @@ class Reserva:
         self.telefono
         ]):
             raise ValueError("Completa todos los campos")
-        
+
+        #telefono
         if not self.telefono.isdigit():
             raise ValueError("numero de telefono invalido")
-        
-        if "@" not in self.email:
-            raise ValueError("email invalido")
-      
-        
+
+        #email
+        patron = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+
+        if not re.fullmatch(patron, self.email): #verifica si sigue el mismo patron 
+            raise ValueError("Email inválido")
+
+        #fecha
+        zona = ZoneInfo("America/Argentina/Buenos_Aires")
+        ahora = datetime.now(zona)
+
+        fecha = date.fromisoformat(self.fecha)
+        hora = time.fromisoformat(self.horario)
+
+        #hora
+        turno = datetime.combine(fecha, hora, tzinfo=zona)
+
+        if turno <= ahora:
+            raise ValueError("El turno ya pasó")
+
+        horarios_permitidos = ["08:00", "10:00", "12:00", "14:00", "16:00"]
+
+        if self.horario not in horarios_permitidos:
+            raise ValueError("Horario fuera de los permitidos") 
+
 class RepositorioReserva:
 
     def __init__(self, cursor):
