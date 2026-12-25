@@ -16,6 +16,8 @@ from configuracion import templates
 from database import get_db
 from routers.usuarios import (Usuario,obtener_usuario_actual)
 
+import traceback
+
 router = APIRouter(
     tags=["Secciones"] #seccion=talleres sirve para agrupar los endpoints
 )
@@ -31,7 +33,7 @@ def contexto_sesion(request: Request): #devuelve el idUsuario y el rol
         "es_admin": rol_usuario == "admin"
     }
 
-@router.get("/infoSecciones", response_class=HTMLResponse)
+@router.get("/info_secciones", response_class=HTMLResponse)
 def mostrar_seccion(request: Request):
 
     conn, cursor = get_db()
@@ -70,11 +72,12 @@ def crear_seccion(nombre: Annotated[str, Form()],
             status_code=303
         )
 
-    conn, cursor = get_db()
+    conn = None
+    cursor = None
 
     #manejo de try para garantizar el control completo de la conexion
     try:
-
+        conn, cursor = get_db()
         repositorio_seccion = RepositorioSeccion(cursor)
         resultado = cloudinary.uploader.upload( #sube la imagen a cloudinary
                     imagen.file,
@@ -82,22 +85,20 @@ def crear_seccion(nombre: Annotated[str, Form()],
                     resource_type="image"
                 )
 
-        seccion.validar()
-        #print("RESULTADO CLOUDINARY:", resultado)
-        #print("URL:", resultado["secure_url"])
-
         seccion = Seccion( #crea el objeto Seccion
             nombre= nombre,
             descripcion= descripcion,
             imagen = resultado["secure_url"]
         )
 
+        seccion.validar()
         repositorio_seccion.crear_seccion(seccion)
-
+        
         conn.commit()
 
     except Exception as error:
 
+        traceback.print_exc()
         print("ERROR:", repr(error)) #me tira error en los logs de la consola
         conn.rollback() #rollbackeo para que no sufra ninguna modificacion la petision
 
@@ -119,6 +120,7 @@ def crear_seccion(nombre: Annotated[str, Form()],
                 ),
                 status_code=303
             )
+
 @router.post("/eliminar_seccion/{id_seccion}")
 def eliminar_seccion(
     id_seccion: int,
@@ -134,9 +136,11 @@ def eliminar_seccion(
             status_code=303
         )
 
-    conn, cursor = get_db()
+    conn = None
+    cursor = None 
 
     try:
+        conn, cursor = get_db()
         repositorio_seccion = RepositorioSeccion(cursor)
 
         fue_eliminada = repositorio_seccion.eliminar_seccion(
