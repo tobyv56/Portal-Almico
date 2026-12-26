@@ -54,6 +54,8 @@
         </div>
     </nav>
 
+    <!--creacion taller-->
+    {% if es_admin %}
     <div class="container-fluid mt-5">
         <p class="text-start"> 
             <button class="btn btn-lg btn-outline-primary rounded-pill py-3 px-5 fw-bold w-30" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCrear">
@@ -61,6 +63,10 @@
             </button>
         </p>
     </div>
+    {% endif %}
+
+    <!--eliminacion taller-->
+    {% if es_admin %}
     <div class="container-fluid mt-5">
         <p class="text-start"> 
             <button class="btn btn-danger btn-lg rounded-pill py-3 px-5 fw-bold w-30" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEliminar">
@@ -68,6 +74,7 @@
             </button>
         </p>
     </div>
+    {% endif %}
 
     <div class="container-fluid mt-5">
         <p class="text-start"> 
@@ -79,83 +86,98 @@
         </p>
     </div>
 
-            <!--creacion seccion-->
-            <div class="container-fluid mt-5">
-                <button
-                    class="btn btn-lg btn-outline-primary rounded-pill py-3 px-5 fw-bold"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#collapseCrearSeccion">
+    <!--creacion seccion-->
+    {% if es_admin %}
+    <div class="container-fluid mt-5">
+        <button
+            class="btn btn-lg btn-outline-primary rounded-pill py-3 px-5 fw-bold"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#collapseCrearSeccion">
 
-                    Crear Sección
-                </button>
-            </div>
-            <div class="collapse mb-4" id="collapseCrearSeccion">
-                <div class="container bg-white p-4 rounded-4 shadow-sm border">
-                    <div class="row justify-content-center">
-                        <div class="col-md-8 text-center">
-                            <form action="/creacion_seccion" method="POST" enctype="multipart/form-data">
-                            
-                            <h2 class="fs-4 fw-bold text-secondary mb-2">Nombre Seccion</h2>
-                            <input type="text" name="nombre" class="form-control w-75 mx-auto mb-4" required>
-
-                            <h2 class="fs-4 fw-bold text-secondary mb-2">Imagen</h2>
-                                <div class="w-75 mx-auto mb-4">
-                                    <input class="form-control" type="file" name="imagen" accept="image/*" required>
-                                </div>
-                            
-                            <h2 class="fs-4 fw-bold text-secondary mb-2">Descripción</h2>
-                            <textarea name="descripcion" class="form-control w-75 mx-auto mb-4" rows="3"></textarea>
-
-                            <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill fw-bold">Subir Seccion</button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div> 
-
-            <!--eliminacion seccion-->
-            <div class="container-fluid mt-5">
-                <button
-                    class="btn btn-primary btn-lg px-5 rounded-pill fw-bold"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#collapseEliminarSeccion">
-
-                    Eliminar Sección
-                </button>
-            </div>
-
-        {% if es_admin %}
-<div class="collapse mb-4" id="collapseEliminarSeccion">
-    <div class="container bg-white p-4 rounded-4 shadow-sm border">
-        <h2 class="text-center">¿Qué sección desea eliminar?</h2>
-
-        {% for seccion in secciones %}
-            <form
-                action="/eliminar_seccion/{{ seccion.idseccion }}"
-                method="POST"
-                class="text-center mb-3">
-
-                <span class="fw-bold me-3">
-                    {{ seccion.nombreseccion }}
-                </span>
-
-                <button
-                   type="button"
-    class="btn btn-danger"
-    data-bs-toggle="collapse"
-    data-bs-target="#collapseEliminarSeccion"
-    aria-controls="collapseEliminarSeccion">
-
-                </button>
-            </form>
-        {% else %}
-            <p>No hay secciones para eliminar.</p>
-        {% endfor %}
+                Crear Sección
+            </button>
     </div>
-</div>
-{% endif %}
+    <div class="collapse mb-4" id="collapseCrearSeccion">
+        <div class="container bg-white p-4 rounded-4 shadow-sm border">
+            <div class="row justify-content-center">
+                <div class="col-md-8 text-center">
+                    <form action="/creacion_seccion" method="POST" enctype="multipart/form-data">
+                            
+                        <h2 class="fs-4 fw-bold text-secondary mb-2">Nombre Seccion</h2>
+                        <input type="text" name="nombre" class="form-control w-75 mx-auto mb-4" required>
+
+                        <h2 class="fs-4 fw-bold text-secondary mb-2">Imagen</h2>
+                            <div class="w-75 mx-auto mb-4">
+                                <input class="form-control" type="file" name="imagen" accept="image/*" required>
+                            </div>
+                            
+                        <h2 class="fs-4 fw-bold text-secondary mb-2">Descripción</h2>
+                        <textarea name="descripcion" class="form-control w-75 mx-auto mb-4" rows="3"></textarea>
+
+                        <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill fw-bold">Subir Seccion</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div> 
+    {% endif %}
+    
+    <!-- Eliminación de secciones -->
+    
+    {% if es_admin %}
+
+    <div class="container-fluid mt-5">
+        <button
+            class="btn btn-danger btn-lg rounded-pill py-3 px-5 fw-bold w-30"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#collapseEliminarSeccion">
+
+            Eliminar Sección
+        </button>
+    </div>
+
+    <div class="collapse mb-4" id="collapseEliminarSeccion">
+        <div class="container bg-white p-4 rounded-4 shadow-sm border">
+
+            <h2 class="text-center mb-4">
+                ¿Qué sección desea eliminar?
+            </h2>
+
+            {% for seccion in secciones %}
+
+                <form
+                    action="/eliminar_seccion/{{ seccion.idseccion }}"
+                    method="POST"
+                    class="text-center mb-3">
+
+                    <span class="fw-bold me-3">
+                        {{ seccion.nombreseccion }}
+                    </span>
+
+                    <button
+                        type="submit"
+                        class="btn btn-danger rounded-pill"
+                        onclick="return confirm('¿Seguro que querés eliminar esta sección?')">
+
+                        Eliminar
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <p class="text-center">
+                    No hay secciones para eliminar.
+                </p>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+    {% endif %}
 
     <div class="collapse mb-4" id="collapseCrear">
             <div class="container bg-white p-4 rounded-4 shadow-sm border">

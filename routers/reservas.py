@@ -21,8 +21,6 @@ def limpiar_reservas_viejas(): #esta fun se dedica a limpiar reservas que ya pas
     conn, cursor = get_db()
 
     try:
-
-        print("limpiando....")
         
         repositorio = RepositorioReserva(cursor)
 

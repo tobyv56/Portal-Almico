@@ -154,9 +154,6 @@ def crear_taller(
 ):
     conn, cursor = get_db()
 
-    print("CREAR TALLER - EMAIL:", usuarioActual.email)
-    print("CREAR TALLER - ROL:", repr(usuarioActual.rol))
-
     if not usuarioActual.tiene_permisos():
         return RedirectResponse(
             url="/cursos?mensaje=No+tenes+permisos&tipo=error",

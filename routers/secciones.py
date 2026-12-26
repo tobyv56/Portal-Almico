@@ -25,7 +25,7 @@ router = APIRouter(
 def contexto_sesion(request: Request): #devuelve el idUsuario y el rol
     id_usuario = request.session.get("idusuario")
     rol_usuario = request.session.get("rol")
-
+    
     return {
         "idusuario": id_usuario,
         "rol_usuario": rol_usuario,

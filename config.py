@@ -130,6 +130,3 @@ app.include_router(
     seccion_router
 )
 
-
-
-

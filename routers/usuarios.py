@@ -347,14 +347,21 @@ def mostrar_panel_admin(
 
         usuarios = cursor.fetchall()
 
-        print("RESERVAS ENCONTRADAS:", reservas)
+        cursor.execute("""
+            SELECT idseccion, nombreseccion, descripcion, imagen
+            FROM seccion
+            ORDER BY idseccion
+        """)
+
+        secciones = cursor.fetchall()
 
         return templates.TemplateResponse(
             request=request,
             name="admin.html",
             context={
                 "reservas": reservas,
-                "usuarios": usuarios,
+                "secciones": secciones,
+                "es_admin": request.session.get("rol") == "admin",
                 "mensaje": mensaje,
                 "tipo": tipo
             }
@@ -385,12 +392,18 @@ def mostrar_registro( request: Request,
         }
     )
 
-@router.get("/admin", response_class=HTMLResponse)
+@router.get("/admin/", response_class=HTMLResponse)
 def mostrar_administracion(
     request: Request,
     mensaje: str | None = None,
     tipo: str | None = None
 ):
+    print("ENTRO AL GET ADMIN", flush=True)
+    print("ROL:", request.session.get("rol"), flush=True)
+    print("ROL:", repr(request.session.get("rol")))
+    print("ES ADMIN:", request.session.get("rol") == "admin")
+    print("CANTIDAD SECCIONES:", len(secciones))
+
     conn, cursor = get_db()
 
     try:
@@ -402,7 +415,15 @@ def mostrar_administracion(
 
         usuarios = cursor.fetchall()
 
-        print("USUARIOS ENCONTRADOS:", usuarios)
+        cursor.execute("""
+            SELECT idseccion, nombreseccion, descripcion, imagen
+            FROM seccion
+            ORDER BY idseccion
+        """)
+
+        secciones = cursor.fetchall()
+
+        print("CARGANDO ADMIN.HTML", flush=True)
 
         return templates.TemplateResponse(
             request=request,
@@ -410,7 +431,9 @@ def mostrar_administracion(
             context={
                 "usuarios": usuarios,
                 "mensaje": mensaje,
-                "tipo": tipo
+                "tipo": tipo,
+                "es_admin": request.session.get("rol") == "admin",
+                "secciones": secciones
             }
         )
 
