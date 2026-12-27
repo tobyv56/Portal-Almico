@@ -33,7 +33,7 @@ def contexto_sesion(request: Request): #devuelve el idUsuario y el rol
         "es_admin": rol_usuario == "admin"
     }
 
-@router.get("/info_secciones", response_class=HTMLResponse)
+@router.get("/infoSecciones", response_class=HTMLResponse)
 def mostrar_seccion(request: Request):
 
     conn, cursor = get_db()
@@ -68,7 +68,7 @@ def crear_seccion(nombre: Annotated[str, Form()],
 
     if not usuarioActual.tiene_permisos(): #se dedica a ver si no es rol admin no puede crear ni eliminar secciones
         return RedirectResponse(
-            url="/cursos?mensaje=No+tenes+permisos&tipo=error",
+            url="/cursos?mensaje=No+tenes+permisos&tipo=error", #
             status_code=303
         )
 
@@ -85,6 +85,7 @@ def crear_seccion(nombre: Annotated[str, Form()],
                     resource_type="image"
                 )
 
+        idImagen = resultado["public_id"]
         seccion = Seccion( #crea el objeto Seccion
             nombre= nombre,
             descripcion= descripcion,
@@ -92,29 +93,33 @@ def crear_seccion(nombre: Annotated[str, Form()],
         )
 
         seccion.validar()
-        repositorio_seccion.crear_seccion(seccion)
+        repositorio_seccion.crear_seccion(seccion,idImagen)
         
         conn.commit()
 
     except Exception as error:
 
         traceback.print_exc()
-        print("ERROR:", repr(error)) #me tira error en los logs de la consola
-        conn.rollback() #rollbackeo para que no sufra ninguna modificacion la petision
+
+        if conn is None:
+            conn.rollback()
 
         return RedirectResponse(
-        url="/info_secciones?mensaje=No+se+pudo+crear+la+seccion&tipo=error",
-        status_code=303
+            url="/infoSecciones?mensaje=No+se+pudo+crear+la+seccion&tipo=error",
+            status_code=303
         )
 
     finally:
-        #cierro conexion
-        cursor.close()
-        conn.close()
-        
+
+        if cursor is not None:
+            conn.close()
+
+        if conn is not None:
+            conn.close() 
+
     return RedirectResponse(
                 url=(
-                    "/info_secciones"
+                    "/infoSecciones"
                     "?mensaje=Seccion+creado+correctamente"
                     "&tipo=success"
                 ),
@@ -129,52 +134,75 @@ def eliminar_seccion(
         Depends(obtener_usuario_actual)
     ]
 ):
-
     if not usuario_actual.tiene_permisos():
         return RedirectResponse(
-            url="/info_secciones?mensaje=No+tenes+permisos&tipo=error",
+            "/infoSecciones?mensaje=No+tenes+permisos&tipo=error",
             status_code=303
         )
 
     conn = None
-    cursor = None 
+    cursor = None
 
     try:
         conn, cursor = get_db()
         repositorio_seccion = RepositorioSeccion(cursor)
 
-        fue_eliminada = repositorio_seccion.eliminar_seccion(
-            id_seccion
-        )
+        id_imagen = repositorio_seccion.obtener_public_id(id_seccion)
 
-        if not fue_eliminada: #pregunta si existe la seccion
+        fue_eliminada = repositorio_seccion.eliminar_seccion(id_seccion)
+
+        if not fue_eliminada:
             conn.rollback()
 
             return RedirectResponse(
-                url="/info_secciones?mensaje=La+seccion+no+existe&tipo=error",
+                "/infoSecciones?mensaje=La+seccion+no+existe&tipo=error",
                 status_code=303
             )
 
         conn.commit()
 
+        if id_imagen:
+            try:
+                resultado = cloudinary.uploader.destroy(id_imagen)
+
+                if resultado.get("result") != "ok":
+                    print("ERROR CLOUDINARY:", id_imagen, resultado)
+
+                    return RedirectResponse(
+                        "/infoSecciones?mensaje=Seccion+eliminada+pero+fallo+Cloudinary&tipo=warning",
+                        status_code=303
+                    )
+
+            except Exception as error:
+                print("ERROR CLOUDINARY:", id_imagen, repr(error))
+
+                return RedirectResponse(
+                    "/infoSecciones?mensaje=Seccion+eliminada+pero+fallo+Cloudinary&tipo=warning",
+                    status_code=303
+                )
+
         return RedirectResponse(
-            url="/info_secciones?mensaje=Seccion+eliminada+correctamente&tipo=success",
+            "/infoSecciones?mensaje=Seccion+eliminada+correctamente&tipo=success",
             status_code=303
         )
 
     except Exception as error:
         print("ERROR AL ELIMINAR SECCION:", repr(error))
 
-        conn.rollback()
+        if conn is not None:
+            conn.rollback()
 
         return RedirectResponse(
-            url="/info_secciones?mensaje=No+se+pudo+eliminar+la+seccion&tipo=error",
+            "/infoSecciones?mensaje=No+se+pudo+eliminar+la+seccion&tipo=error",
             status_code=303
         )
 
     finally:
-        cursor.close()
-        conn.close()
+        if cursor is not None:
+            cursor.close()
+
+        if conn is not None:
+            conn.close()
 
 class Seccion:
 
@@ -212,18 +240,19 @@ class RepositorioSeccion:
     
             return self.cursor.fetchall()
 
-    def crear_seccion(self,seccion):
+    def crear_seccion(self,seccion,id_imagen):
             self.cursor.execute( #crea la seccion en la bdd
                         """
                         INSERT INTO seccion
-                            (nombreseccion, descripcion, imagen)
+                            (nombreseccion, descripcion, imagen,public_id)
                         VALUES
-                            (%s, %s, %s)
+                            (%s, %s, %s, %s)
                         """,
                         (
                             seccion.nombre,
                             seccion.descripcion,
-                            seccion.imagen
+                            seccion.imagen,
+                            id_imagen
                         )
                     )
     
@@ -237,3 +266,20 @@ class RepositorioSeccion:
         )
 
         return self.cursor.rowcount > 0
+
+    def obtener_public_id(self, id_seccion):
+        self.cursor.execute(
+            """
+            SELECT public_id
+            FROM seccion
+            WHERE idseccion = %s
+            """,
+            (id_seccion,)
+        )
+
+        fila = self.cursor.fetchone()
+
+        if fila is None:
+            return None
+
+        return fila["public_id"]

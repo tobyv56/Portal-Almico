@@ -398,11 +398,6 @@ def mostrar_administracion(
     mensaje: str | None = None,
     tipo: str | None = None
 ):
-    print("ENTRO AL GET ADMIN", flush=True)
-    print("ROL:", request.session.get("rol"), flush=True)
-    print("ROL:", repr(request.session.get("rol")))
-    print("ES ADMIN:", request.session.get("rol") == "admin")
-    print("CANTIDAD SECCIONES:", len(secciones))
 
     conn, cursor = get_db()
 
@@ -415,16 +410,6 @@ def mostrar_administracion(
 
         usuarios = cursor.fetchall()
 
-        cursor.execute("""
-            SELECT idseccion, nombreseccion, descripcion, imagen
-            FROM seccion
-            ORDER BY idseccion
-        """)
-
-        secciones = cursor.fetchall()
-
-        print("CARGANDO ADMIN.HTML", flush=True)
-
         return templates.TemplateResponse(
             request=request,
             name="admin.html",
@@ -432,8 +417,6 @@ def mostrar_administracion(
                 "usuarios": usuarios,
                 "mensaje": mensaje,
                 "tipo": tipo,
-                "es_admin": request.session.get("rol") == "admin",
-                "secciones": secciones
             }
         )
 
