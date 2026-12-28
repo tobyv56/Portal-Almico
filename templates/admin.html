@@ -53,220 +53,206 @@
             </div>
         </div>
     </nav>
-
-    <!--creacion taller-->
-    {% if es_admin %}
-    <div class="container-fluid mt-5">
-        <p class="text-start"> 
-            <button class="btn btn-lg btn-outline-primary rounded-pill py-3 px-5 fw-bold w-30" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCrear">
-                Crear Taller
-            </button>
-        </p>
-    </div>
-    {% endif %}
-
-    <!--eliminacion taller-->
-    {% if es_admin %}
-    <div class="container-fluid mt-5">
-        <p class="text-start"> 
-            <button class="btn btn-danger btn-lg rounded-pill py-3 px-5 fw-bold w-30" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEliminar">
-                Eliminar Taller
-            </button>
-        </p>
-    </div>
-    {% endif %}
-
-    <div class="container-fluid mt-5">
-        <p class="text-start"> 
-            <button class="btn btn-lg btn-outline-primary rounded-pill py-3 px-5 fw-bold w-30" type="button" >
-                <a href="/admin/google/conectar">
-                    Conectar Google Calendar
-                </a>
-            </button>
-        </p>
-    </div>
-
-    <!--creacion seccion-->
-    {% if es_admin %}
-    <div class="container-fluid mt-5">
-        <button
-            class="btn btn-lg btn-outline-primary rounded-pill py-3 px-5 fw-bold"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#collapseCrearSeccion">
-
-                Crear Sección
-            </button>
-    </div>
-    <div class="collapse mb-4" id="collapseCrearSeccion">
-        <div class="container bg-white p-4 rounded-4 shadow-sm border">
-            <div class="row justify-content-center">
-                <div class="col-md-8 text-center">
-                    <form action="/creacion_seccion" method="POST" enctype="multipart/form-data">
-                            
-                        <h2 class="fs-4 fw-bold text-secondary mb-2">Nombre Seccion</h2>
-                        <input type="text" name="nombre" class="form-control w-75 mx-auto mb-4" required>
-
-                        <h2 class="fs-4 fw-bold text-secondary mb-2">Imagen</h2>
-                            <div class="w-75 mx-auto mb-4">
-                                <input class="form-control" type="file" name="imagen" accept="image/*" required>
-                            </div>
-                            
-                        <h2 class="fs-4 fw-bold text-secondary mb-2">Descripción</h2>
-                        <textarea name="descripcion" class="form-control w-75 mx-auto mb-4" rows="3"></textarea>
-
-                        <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill fw-bold">Subir Seccion</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div> 
-    {% endif %}
     
-    <!-- Eliminación de secciones -->
-    
-    {% if es_admin %}
+        {% if es_admin %}
+        <section class="container my-5 panel-acciones">
+            <h2 class="fw-bold mb-4">Panel de administración</h2>
 
-    <div class="container-fluid mt-5">
-        <button
-            class="btn btn-danger btn-lg rounded-pill py-3 px-5 fw-bold w-30"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#collapseEliminarSeccion">
+            <div class="row g-4">
 
-            Eliminar Sección
-        </button>
-    </div>
+                <!--creacion taller -->
+                <div class="col-12 col-md-6">
+                    <div class="card p-4 shadow-sm d-grid gap-3">
 
-    <div class="collapse mb-4" id="collapseEliminarSeccion">
-        <div class="container bg-white p-4 rounded-4 shadow-sm border">
+                        <button class="btn btn-outline-primary rounded-pill"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#collapseCrear">
+                            Crear Taller
+                        </button>
+                <!--creacion seccion-->        
+                        <button class="btn btn-outline-primary rounded-pill"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#collapseCrearSeccion">
+                            Crear Sección
+                        </button>
 
-            <h2 class="text-center mb-4">
-                ¿Qué sección desea eliminar?
-            </h2>
+                        <a href="/admin/google/conectar"
+                        class="btn btn-outline-primary rounded-pill">
+                            Conectar Google Calendar
+                        </a>
 
-            {% for seccion in secciones %}
-
-                <form
-                    action="/eliminar_seccion/{{ seccion.idseccion }}"
-                    method="POST"
-                    class="text-center mb-3">
-
-                    <span class="fw-bold me-3">
-                        {{ seccion.nombreseccion }}
-                    </span>
-
-                    <button
-                        type="submit"
-                        class="btn btn-danger rounded-pill"
-                        onclick="return confirm('¿Seguro que querés eliminar esta sección?')">
-
-                        Eliminar
-                    </button>
-
-                </form>
-
-            {% else %}
-
-                <p class="text-center">
-                    No hay secciones para eliminar.
-                </p>
-
-            {% endfor %}
-
-        </div>
-    </div>
-
-    {% endif %}
-
-    <div class="collapse mb-4" id="collapseCrear">
-            <div class="container bg-white p-4 rounded-4 shadow-sm border">
-                <div class="row justify-content-center">
-                    <div class="col-md-8 text-center">
-                        <form action="/cursos/creacion" method="POST" enctype="multipart/form-data">
-                            
-                            <h2 class="fs-4 fw-bold text-secondary mb-2">Nombre Taller</h2>
-                            <input type="text" name="nombrecurso" class="form-control w-75 mx-auto mb-4" required>
-
-                            <h2 class="fs-4 fw-bold text-secondary mb-2">Imagen</h2>
-                            <div class="w-75 mx-auto mb-4">
-                                <input class="form-control" type="file" name="imagen" accept="image/*" required>
-                            </div>
-
-                            <h2 class="fs-4 fw-bold text-secondary mb-2">Mes</h2>
-                            <input type="text" name="mes" class="form-control w-75 mx-auto mb-4" required>
-                            
-                            <h2 class="fs-4 fw-bold text-secondary mb-2">Descripción</h2>
-                            <textarea name="descripcion" class="form-control w-75 mx-auto mb-4" rows="3"></textarea>
-
-                            <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill fw-bold">Subir Taller</button>
-                        </form>
                     </div>
                 </div>
+
+                <!--eliminar taller-->
+                <div class="col-12 col-md-6">
+                    <div class="card p-4 shadow-sm d-grid gap-3">
+
+                        <button class="btn btn-danger rounded-pill"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#collapseEliminar">
+                            Eliminar Taller
+                        </button>
+                <!--eliminar seccion-->
+                        <button class="btn btn-danger rounded-pill"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#collapseEliminarSeccion">
+                            Eliminar Sección
+                        </button>
+
+                    </div>
+                </div>
+
             </div>
-    </div> 
+        </section>
+        {% endif %}
+            <div class="collapse mb-4" id="collapseCrear">
+                    <div class="container bg-white p-4 rounded-4 shadow-sm border">
+                        <div class="row justify-content-center">
+                            <div class="col-md-8 text-center">
+                                <form action="/cursos/creacion" method="POST" enctype="multipart/form-data">
+                                    
+                                    <h2 class="fs-4 fw-bold text-secondary mb-2">Nombre Taller</h2>
+                                    <input type="text" name="nombrecurso" class="form-control w-75 mx-auto mb-4" required>
 
-    <div class="collapse mb-4" id="collapseEliminar">
-        <div class="container bg-white p-4 rounded-4 shadow-sm border">
-            <div class="row justify-content-center">
-                <div class="col-md-8 text-center">
-                    <form action="/cursos/eliminacion" method="POST" enctype="multipart/form-data">
-                        
-                        <h2>Que taller desea eliminar?</h2>
-                        <input type="text" name="nombreTaller" class="form-control w-75 mx-auto mb-4" required>
+                                    <h2 class="fs-4 fw-bold text-secondary mb-2">Imagen</h2>
+                                    <div class="w-75 mx-auto mb-4">
+                                        <input class="form-control" type="file" name="imagen" accept="image/*" required>
+                                    </div>
 
-                        <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill fw-bold">Eliminar Taller</button>
+                                    <h2 class="fs-4 fw-bold text-secondary mb-2">Mes</h2>
+                                    <input type="text" name="mes" class="form-control w-75 mx-auto mb-4" required>
+                                    
+                                    <h2 class="fs-4 fw-bold text-secondary mb-2">Descripción</h2>
+                                    <textarea name="descripcion" class="form-control w-75 mx-auto mb-4" rows="3"></textarea>
+
+                                    <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill fw-bold">Subir Taller</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+            </div> 
+
+            <div class="collapse mb-4" id="collapseEliminar">
+                <div class="container bg-white p-4 rounded-4 shadow-sm border">
+                    <div class="row justify-content-center">
+                        <div class="col-md-8 text-center">
+                            <form action="/cursos/eliminacion" method="POST" enctype="multipart/form-data">
+                                
+                                <h2>Que taller desea eliminar?</h2>
+                                <input type="text" name="nombreTaller" class="form-control w-75 mx-auto mb-4" required>
+
+                                <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill fw-bold">Eliminar Taller</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div> 
+
+            {% if es_admin %}
+
+            <!-- Crear sección -->
+            <div class="collapse mb-4" id="collapseCrearSeccion">
+                <div class="container bg-white p-4 rounded-4 shadow-sm border">
+                    <form action="/creacion_seccion"
+                        method="POST"
+                        enctype="multipart/form-data"
+                        class="text-center">
+
+                        <h2 class="fs-4 fw-bold">Nombre de sección</h2>
+                        <input type="text" name="nombre"
+                            class="form-control w-75 mx-auto mb-4" required>
+
+                        <h2 class="fs-4 fw-bold">Imagen</h2>
+                        <input type="file" name="imagen" accept="image/*"
+                            class="form-control w-75 mx-auto mb-4" required>
+
+                        <h2 class="fs-4 fw-bold">Descripción</h2>
+                        <textarea name="descripcion" rows="3"
+                                class="form-control w-75 mx-auto mb-4" required></textarea>
+
+                        <button type="submit" class="btn btn-primary rounded-pill">
+                            Subir sección
+                        </button>
                     </form>
                 </div>
             </div>
-        </div>
-    </div> 
 
-    <h1>Reservas</h1>
-    <div class="tabla-responsive">
-    <table class="cuadricula">
-        <thead>
-            <tr>
-                <th>Nombre y apellido</th>
-                <th>Email</th>
-                <th>Hora</th>
-                <th>Fecha</th>
-                <th>Sesión</th>
-            </tr>
-        </thead>
+            <!-- Eliminar sección -->
+            <div class="collapse mb-4" id="collapseEliminarSeccion">
+                <div class="container bg-white p-4 rounded-4 shadow-sm border">
+                    <h2 class="text-center mb-4">¿Qué sección deseás eliminar?</h2>
 
-        <tbody>
-            {% for reserva in reservas %}
-                <tr>
-                    <td data-label="Nombre y apellido">
-                        {{ reserva.nyap }}
-                    </td>
+                    {% for seccion in secciones %}
+                        <form action="/eliminar_seccion/{{ seccion.idseccion }}"
+                            method="POST"
+                            class="text-center mb-3">
 
-                    <td data-label="Email">
-                        {{ reserva.email }}
-                    </td>
+                            <span class="fw-bold me-3">{{ seccion.nombreseccion }}</span>
 
-                    <td data-label="Hora">
-                        {{ reserva.horario }}
-                    </td>
+                            <button type="submit"
+                                    class="btn btn-danger rounded-pill"
+                                    onclick="return confirm('¿Seguro que querés eliminar esta sección?')">
+                                Eliminar
+                            </button>
+                        </form>
+                    {% else %}
+                        <p class="text-center">No hay secciones para eliminar.</p>
+                    {% endfor %}
+                </div>
+            </div>
 
-                    <td data-label="Fecha">
-                        {{ reserva.fecha }}
-                    </td>
+            {% endif %}
 
-                    <td data-label="Sesión">
-                        {{ reserva.seccion }}
-                    </td>
-                </tr>
-            {% else %}
-                <tr>
-                    <td colspan="5">No hay reservas</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    </div>
-</body>
-</html>
+            <h1>Reservas</h1>
+            <div class="tabla-responsive">
+            <table class="cuadricula">
+                <thead>
+                    <tr>
+                        <th>Nombre y apellido</th>
+                        <th>Email</th>
+                        <th>Hora</th>
+                        <th>Fecha</th>
+                        <th>Sesión</th>
+                    </tr>
+                </thead>
 
- 
+                <tbody>
+                    {% for reserva in reservas %}
+                        <tr>
+                            <td data-label="Nombre y apellido">
+                                {{ reserva.nyap }}
+                            </td>
+
+                            <td data-label="Email">
+                                {{ reserva.email }}
+                            </td>
+
+                            <td data-label="Hora">
+                                {{ reserva.horario }}
+                            </td>
+
+                            <td data-label="Fecha">
+                                {{ reserva.fecha }}
+                            </td>
+
+                            <td data-label="Sesión">
+                                {{ reserva.seccion }}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5">No hay reservas</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </body>
+    </html>
+
+    

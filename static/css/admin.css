@@ -83,3 +83,62 @@ body {
         overflow-wrap: anywhere;
     }
 }
+
+.panel-acciones h2 {
+    color: #4a3f35;
+}
+
+.acciones-card {
+    background-color: #fffdf9;
+    border: 1px solid #e6d9c9;
+    border-radius: 22px;
+    padding: 28px;
+    height: 100%;
+    box-shadow: 0 5px 18px rgba(74, 63, 53, 0.08);
+
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.acciones-card h4 {
+    color: #806449;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.acciones-card .btn {
+    width: 100%;
+    padding: 12px 20px;
+    border-radius: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.acciones-card .accion-crear {
+    background-color: #b4936d;
+    color: white;
+}
+
+.acciones-card .accion-crear:hover {
+    background-color: #967653;
+}
+
+.acciones-card .accion-eliminar {
+    background-color: #dc3545;
+    color: white;
+}
+
+.acciones-card .accion-eliminar:hover {
+    background-color: #b52a38;
+}
+
+.acciones-card .accion-google {
+    background-color: #f1e7da;
+    color: #654d36;
+    text-decoration: none;
+}
+
+.acciones-card .accion-google:hover {
+    background-color: #e5d4bf;
+}
