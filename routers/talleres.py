@@ -18,17 +18,21 @@ from configuracion import templates
 from database import get_db
 from routers.usuarios import (Usuario,obtener_usuario_actual)
 
+import secrets
+
 router = APIRouter(
     tags=["Talleres"] #seccion= Talleres
 )
 
 @router.post("/cursos/eliminacion")
 def eliminar_taller(
+    request: Request,
     nombreTaller: Annotated[str, Form()], 
     usuarioActual:Annotated[
         Usuario,
         Depends(obtener_usuario_actual) #crea el objeto Usuario 
-    ]
+    ],
+    csrf_token: Annotated[str | None, Form()] = None
 ):
 
     conn, cursor = get_db()
@@ -39,6 +43,14 @@ def eliminar_taller(
             status_code=303
         )
 
+    token_sesion = request.session.get("csrf_token")
+    
+    if not token_sesion or not csrf_token:
+        raise HTTPException(status_code=403, detail="Falta token CSRF")
+    
+    if not secrets.compare_digest(token_sesion.encode(), csrf_token.encode()):
+        raise HTTPException(status_code=403, detail="Token CSRF inválido")
+        
     talleres = RepositorioTalleres(cursor)
 
     try:
@@ -150,7 +162,8 @@ def crear_taller(
     usuarioActual:Annotated[
             Usuario,
             Depends(obtener_usuario_actual)
-        ]
+        ],
+    csrf_token: Annotated[str | None, Form()] = None
 ):
     conn, cursor = get_db()
 
@@ -159,6 +172,14 @@ def crear_taller(
             url="/cursos?mensaje=No+tenes+permisos&tipo=error",
             status_code=303
         )
+
+    token_sesion = request.session.get("csrf_token")
+        
+    if not token_sesion or not csrf_token:
+        raise HTTPException(status_code=403, detail="Falta token CSRF")
+        
+    if not secrets.compare_digest(token_sesion.encode(), csrf_token.encode()):
+        raise HTTPException(status_code=403, detail="Token CSRF inválido")
 
     try:
 

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Request, Form
+from fastapi import APIRouter, Request, Form, Request, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from typing import Annotated
 
@@ -11,6 +11,8 @@ from routers.google_calendar import crear_evento_google
 
 from datetime import date, datetime, time
 from zoneinfo import ZoneInfo
+
+import secrets
 
 router = APIRouter(
     tags=["Reservas"] #seccion=reservas
@@ -187,17 +189,27 @@ class RepositorioReserva:
     
 @router.post("/reservas")
 def realizar_reserva(
+    request: Request,
     facilitadora: Annotated[str, Form()],
     seccion: Annotated[str, Form()],
     fecha: Annotated[str, Form()],
     horario: Annotated[str, Form()],
     nyap: Annotated[str, Form()],
     telefono: Annotated[str, Form()],
-    email: Annotated[str, Form()]
+    email: Annotated[str, Form()],
+    csrf_token: Annotated[str | None, Form()] = None
 ):
     conn = None
     cursor = None
 
+    token_sesion = request.session.get("csrf_token")
+        
+    if not token_sesion or not csrf_token:
+        raise HTTPException(status_code=403, detail="Falta token CSRF")
+        
+    if not secrets.compare_digest(token_sesion.encode(), csrf_token.encode()):
+        raise HTTPException(status_code=403, detail="Token CSRF inválido")
+    
     facilitadora = facilitadora.strip()
     seccion = seccion.strip()
     fecha = fecha.strip()
@@ -334,12 +346,17 @@ def mostrar_reserva(
     mensaje: str | None = None,
     tipo: str | None = None
 ):
+
+    if not request.session.get("csrf_token"):
+        request.session["csrf_token"] = secrets.token_urlsafe(32)
+
     return templates.TemplateResponse(
             request=request,
             name="reservas.html",
             context={
                 "mensaje": mensaje,
-                "tipo": tipo
+                "tipo": tipo,
+                "csrf_token": request.session["csrf_token"]
             }
         )
 

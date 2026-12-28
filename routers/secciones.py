@@ -9,6 +9,7 @@ from fastapi import (
     Request,
     UploadFile,
     Depends,
+    HTTPException
 )
 from fastapi.responses import HTMLResponse, RedirectResponse
 
@@ -17,6 +18,9 @@ from database import get_db
 from routers.usuarios import (Usuario,obtener_usuario_actual)
 
 import traceback
+
+import secrets
+
 
 router = APIRouter(
     tags=["Secciones"] #seccion=talleres sirve para agrupar los endpoints
@@ -58,13 +62,16 @@ def mostrar_seccion(request: Request):
         conn.close()
 
 @router.post("/creacion_seccion")
-def crear_seccion(nombre: Annotated[str, Form()],
+def crear_seccion(
+                 request: Request,
+                 nombre: Annotated[str, Form()],
                  descripcion: Annotated[str, Form()],
                  imagen: Annotated[UploadFile, File()],
                  usuarioActual:Annotated[
                          Usuario,
                          Depends(obtener_usuario_actual) #lo convierte en un objeto tipo Usuario
-                     ]):
+                     ],
+                 csrf_token: Annotated[str | None, Form()] = None):
 
     if not usuarioActual.tiene_permisos(): #se dedica a ver si no es rol admin no puede crear ni eliminar secciones
         return RedirectResponse(
@@ -72,6 +79,14 @@ def crear_seccion(nombre: Annotated[str, Form()],
             status_code=303
         )
 
+    token_sesion = request.session.get("csrf_token")
+
+    if not token_sesion or not csrf_token:
+        raise HTTPException(status_code=403, detail="Falta token CSRF")
+
+    if not secrets.compare_digest(token_sesion.encode(), csrf_token.encode()):
+        raise HTTPException(status_code=403, detail="Token CSRF inválido")
+    
     conn = None
     cursor = None
 
@@ -128,17 +143,30 @@ def crear_seccion(nombre: Annotated[str, Form()],
 
 @router.post("/eliminar_seccion/{id_seccion}")
 def eliminar_seccion(
+    request: Request,
     id_seccion: int,
     usuario_actual: Annotated[
         Usuario,
         Depends(obtener_usuario_actual)
-    ]
+    ],
+    csrf_token: Annotated[str | None, Form()] = None
 ):
     if not usuario_actual.tiene_permisos():
         return RedirectResponse(
             "/infoSecciones?mensaje=No+tenes+permisos&tipo=error",
             status_code=303
         )
+
+    if not usuario_actual.tiene_permisos():
+        raise HTTPException(status_code=403)
+
+    token_sesion = request.session.get("csrf_token")
+
+    if not token_sesion or not csrf_token:
+        raise HTTPException(status_code=403, detail="Falta token CSRF")
+
+    if not secrets.compare_digest(token_sesion.encode(), csrf_token.encode()):
+        raise HTTPException(status_code=403, detail="Token CSRF inválido")
 
     conn = None
     cursor = None

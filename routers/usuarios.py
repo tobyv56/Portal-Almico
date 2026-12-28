@@ -15,6 +15,8 @@ from routers.seguridad import (
     verificar_contrasena
 )
 
+import secrets
+
 router = APIRouter(
     prefix="/admin",
     tags=["Administracion"]
@@ -328,6 +330,9 @@ def mostrar_panel_admin(
             status_code=303
         )
 
+    if "csrf_token" not in request.session:
+        request.session["csrf_token"] = secrets.token_urlsafe(32)
+
     conn = None
     cursor = None
 
@@ -363,6 +368,7 @@ def mostrar_panel_admin(
                 "secciones": secciones,
                 "es_admin": request.session.get("rol") == "admin",
                 "mensaje": mensaje,
+                "csrf_token": request.session["csrf_token"],
                 "tipo": tipo
             }
         )

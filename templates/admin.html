@@ -131,6 +131,10 @@
                                     <textarea name="descripcion" class="form-control w-75 mx-auto mb-4" rows="3"></textarea>
 
                                     <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill fw-bold">Subir Taller</button>
+
+                                    <input type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token }}">
                                 </form>
                             </div>
                         </div>
@@ -147,6 +151,10 @@
                                 <input type="text" name="nombreTaller" class="form-control w-75 mx-auto mb-4" required>
 
                                 <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill fw-bold">Eliminar Taller</button>
+
+                                <input type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token }}">
                             </form>
                         </div>
                     </div>
@@ -178,6 +186,10 @@
                         <button type="submit" class="btn btn-primary rounded-pill">
                             Subir sección
                         </button>
+
+                        <input type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token }}">
                     </form>
                 </div>
             </div>
@@ -199,6 +211,10 @@
                                     onclick="return confirm('¿Seguro que querés eliminar esta sección?')">
                                 Eliminar
                             </button>
+
+                            <input type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token }}">
                         </form>
                     {% else %}
                         <p class="text-center">No hay secciones para eliminar.</p>
