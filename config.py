@@ -79,13 +79,14 @@ if not SESSION_SECRET:
     )
 
 
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "true").lower() == "true"
+
 app.add_middleware(
     SessionMiddleware,
     secret_key=SESSION_SECRET,
     same_site="lax",
-    https_only=False
+    https_only=COOKIE_SECURE
 )
-
 
 # -------------------------
 # STATIC

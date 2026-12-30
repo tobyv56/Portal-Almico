@@ -40,152 +40,157 @@ def limpiar_reservas_viejas(): #esta fun se dedica a limpiar reservas que ya pas
         cursor.close()
         conn.close()
 
-class Reserva:
-    def __init__(self,facilitadora,seccion,fecha,horario,nyap,email,telefono):
+
+#CLASS
+class Servicio:
+    def __init__(self, facilitadora, actividad):
         self.facilitadora = facilitadora
-        self.seccion = seccion
-        self.fecha = fecha
-        self.horario = horario
+        self.actividad = actividad
+
+    def validar(self):
+        if not all([
+            self.facilitadora.strip(),
+            self.actividad.strip()
+        ]):
+            raise ValueError("Completa todos los campos")
+
+
+class Persona:
+    def __init__(self, nyap, email, telefono):
         self.nyap = nyap
         self.email = email
         self.telefono = telefono
 
     def validar(self):
-        if not all([
-        self.facilitadora,
-        self.seccion,
-        self.fecha,
-        self.horario,
-        self.nyap,
-        self.email,
-        self.telefono
-        ]):
-            raise ValueError("Completa todos los campos")
+        # Nombre y apellido
+        if not self.nyap.strip():
+            raise ValueError("Nombre y apellido inválido")
 
-        #telefono
+        # Teléfono
         if not self.telefono.isdigit():
-            raise ValueError("numero de telefono invalido")
+            raise ValueError("Número de teléfono inválido")
 
-        #email
+        # Email
         patron = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 
-        if not re.fullmatch(patron, self.email): #verifica si sigue el mismo patron 
+        if not re.fullmatch(patron, self.email):
             raise ValueError("Email inválido")
 
-        #fecha
+
+class Reserva:
+    def __init__(self, fecha, hora):
+        self.fecha = fecha
+        self.hora = hora
+
+    def validar(self):
+        # Horarios permitidos
+        horarios_permitidos = [
+            "08:00", "10:00", "12:00", "14:00", "16:00"
+        ]
+
+        if self.hora not in horarios_permitidos:
+            raise ValueError("Horario fuera de los permitidos")
+
+        # Fecha y hora
         zona = ZoneInfo("America/Argentina/Buenos_Aires")
         ahora = datetime.now(zona)
 
         fecha = date.fromisoformat(self.fecha)
-        hora = time.fromisoformat(self.horario)
+        hora = time.fromisoformat(self.hora)
 
-        #hora
         turno = datetime.combine(fecha, hora, tzinfo=zona)
 
         if turno <= ahora:
             raise ValueError("El turno ya pasó")
 
-        horarios_permitidos = ["08:00", "10:00", "12:00", "14:00", "16:00"]
+#REPOSITORIOS
+class RepositorioPersona:
 
-        if self.horario not in horarios_permitidos:
-            raise ValueError("Horario fuera de los permitidos") 
+    def __init__(self, cursor):
+        self.cursor = cursor
 
+    def crear_persona(self, persona):
+        self.cursor.execute("""
+            INSERT INTO persona (nyap, email, telefono)
+            VALUES (%s, %s, %s)
+            RETURNING idpersona
+        """, (
+            persona.nyap,
+            persona.email,
+            persona.telefono
+        ))
+
+        return self.cursor.fetchone()["idPersona"]
+
+
+def buscar_persona(self, persona):
+    self.cursor.execute("""
+        SELECT idpersona, nyap, email, telefono
+        FROM persona
+        WHERE nyap = %s
+    """, (persona.nyap,))
+
+    return self.cursor.fetchone()
 class RepositorioReserva:
 
     def __init__(self, cursor):
         self.cursor = cursor
 
     def eliminar_reservas_viejas(self):
-        print("Limpiando reservas viejas...")
-
         self.cursor.execute("""
-                            DELETE FROM turno
-                            WHERE fecha < CURRENT_DATE - INTERVAL '1 month'
-                            """) #limpia la reservas con un intervalo de 1 mes
+            DELETE FROM reserva
+            WHERE fecha < CURRENT_DATE - INTERVAL '1 month'
+        """)
+
         return self.cursor.rowcount
 
-    def crear_reserva(self, reserva):
-        self.cursor.execute(
-            """
-            INSERT INTO turno (
-                facilitadora,
-                seccion,
+    def crear_reserva(self, reserva, idpersona, id_turno):
+        self.cursor.execute("""
+            INSERT INTO reserva (
+                idpersona,
+                id_turno,
                 fecha,
-                hora,
-                nyap,
-                email,
-                telefono
+                hora
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
-            """,
-            (
-                reserva.facilitadora,
-                reserva.seccion,
-                reserva.fecha,
-                reserva.horario,
-                reserva.nyap,
-                reserva.email,
-                reserva.telefono
-            )
-        ) #esta consulta se dedica a construir la reserva
+            VALUES (%s, %s, %s, %s)
+            RETURNING idreserva
+        """, (
+            idpersona,
+            id_turno,
+            reserva.fecha,
+            reserva.hora
+        ))
 
-    def obtener_reservas(self):
-        self.cursor.execute(
-            """
-            SELECT
-                seccion,
-                fecha,
-                hora AS horario,
-                nyap,
-                email
-            FROM turno
-            ORDER BY fecha ASC, hora ASC
-            """
-        ) #esta consulta sirve para mostrarle todas las reservas en el panel del admin
-
-        return self.cursor.fetchall()
+        return self.cursor.fetchone()["idreserva"]
 
     def obtener_horarios_ocupados(self, facilitadora, fecha):
-        self.cursor.execute(
-        """
-        SELECT TO_CHAR(hora, 'HH24:MI') AS horario 
-        FROM turno
-        WHERE facilitadora = %s
-          AND fecha = %s
-        """, #formato de horario
-        (facilitadora, fecha)
-        ) #esta consulta sirve para determinar los botones desabilitados de la reserva
+        self.cursor.execute("""
+            SELECT TO_CHAR(r.fecha + r.hora, 'HH24:MI') AS horario
+            FROM reserva r
+            JOIN turno t ON r.id_turno = t.id_turno
+            WHERE t.facilitadora = %s
+              AND r.fecha = %s
+        """, (facilitadora, fecha))
 
         filas = self.cursor.fetchall()
 
         return [
             fila["horario"]
-            for fila in filas #va agregando los horarios ocupados (es un equivalente de un .append())
+            for fila in filas
         ]
 
-    def horario_esta_ocupado(
-    self,
-    facilitadora,
-    fecha,
-    horario
-    ):
-        self.cursor.execute(
-        """
-        SELECT 1
-        FROM turno
-        WHERE facilitadora = %s
-          AND fecha = %s
-          AND hora = %s
-        LIMIT 1
-        """,
-        (
-            facilitadora,
-            fecha,
-            horario
-        ) #hace lo mismo que la fun anterior 
-    )
+    def horario_esta_ocupado(self, facilitadora, fecha, hora):
+        self.cursor.execute("""
+            SELECT 1
+            FROM reserva r
+            JOIN turno t ON r.id_turno = t.id_turno
+            WHERE t.facilitadora = %s
+              AND r.fecha = %s
+              AND r.hora = %s
+            LIMIT 1
+        """, (facilitadora, fecha, hora))
 
-        return self.cursor.fetchone() is not None #pregunta si la consulta no es vacio
+        return self.cursor.fetchone() is not None
     
 @router.post("/reservas")
 def realizar_reserva(

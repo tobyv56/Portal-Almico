@@ -145,11 +145,7 @@ class RepositorioUsuario:
 
 def obtener_usuario_actual(request: Request) -> Usuario:
 
-    print("SESIÓN AL CREAR TALLER:", dict(request.session))
-
     idusuario = request.session.get("idusuario")
-
-    print("ID LEÍDO DE LA SESIÓN:", idusuario)
 
     if idusuario is None:
         raise HTTPException(
@@ -169,8 +165,6 @@ def obtener_usuario_actual(request: Request) -> Usuario:
             idusuario
         )
 
-        print("FILA BUSCADA POR ID:", fila_usuario)
-
         if fila_usuario is None:
             request.session.clear()
 
@@ -189,12 +183,11 @@ def obtener_usuario_actual(request: Request) -> Usuario:
             rol=rol
         )
 
-        print("EMAIL RECUPERADO:", usuario_actual.email)
-        print("ROL RECUPERADO:", repr(usuario_actual.rol))
-        print("PERMISOS:", usuario_actual.tiene_permisos())
-
+        if not usuario_actual.tiene_permisos():
+                raise HTTPException(status_code=403, detail="Sin permisos")
+        
         return usuario_actual
-
+        
     finally:
         if cursor is not None:
             cursor.close()
